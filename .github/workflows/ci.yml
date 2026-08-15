@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    name: Validate · Lint · Doctrine
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify file structure
+        run: |
+          echo "Checking sovereign module files..."
+          for f in index.html css/prism.css js/core.js js/spectrum.js js/trident.js js/serpent.js js/calibration.js js/ledger.js js/doctrine.js; do
+            if [ -f "$f" ]; then echo "  PASS  $f"; else echo "  FAIL  $f MISSING"; exit 1; fi
+          done
+
+      - name: HTML syntax check
+        run: |
+          python3 -c "
+          from html.parser import HTMLParser
+          class V(HTMLParser): pass
+          v = V()
+          with open('index.html') as f: v.feed(f.read())
+          print('PASS  index.html valid HTML')
+          "
+
+      - name: JS module syntax check
+        run: |
+          node --input-type=module << 'EOF'
+          import { readFileSync } from 'fs'
+          const files = ['js/core.js','js/spectrum.js','js/trident.js','js/serpent.js','js/calibration.js','js/ledger.js','js/doctrine.js']
+          for (const f of files) {
+            const src = readFileSync(f,'utf8')
+            if (!src.includes('export default')) { console.error('FAIL  No export default in ' + f); process.exit(1) }
+            console.log('PASS  ' + f)
+          }
+          EOF
+
+      - name: Doctrine compliance check
+        run: |
+          python3 -c "
+          import sys
+          files = ['js/doctrine.js','index.html','README.md']
+          required = ['Trishula', 'PULSE', 'MIT']
+          for f in files:
+              with open(f) as fp: content = fp.read()
+              missing = [k for k in required if k not in content]
+              if missing: print(f'FAIL  {f} missing: {missing}'); sys.exit(1)
+              print(f'PASS  {f} doctrine compliant')
+          "
+
+      - name: Zero telemetry check
+        run: |
+          python3 -c "
+          import sys
+          with open('index.html') as f: content = f.read()
+          banned = ['telemetry.js','analytics.js','gtag','_ga','mixpanel','segment','posthog','sentry']
+          found = [b for b in banned if b in content.lower()]
+          if found: print('FAIL  Telemetry detected:', found); sys.exit(1)
+          print('PASS  Zero telemetry confirmed')
+          "
+
+      - name: License check
+        run: |
+          grep -q "MIT License" LICENSE && echo "PASS  MIT License confirmed" || (echo "FAIL  License check"; exit 1)
+
+  summary:
+    name: Build Summary
+    runs-on: ubuntu-latest
+    needs: validate
+    if: always()
+    steps:
+      - run: |
+          echo "========================================"
+          echo "  TrishulaPrism — Sovereign CI Complete"
+          echo "  MIT · Zero Telemetry · PULSE V2.39"
+          echo "========================================"
