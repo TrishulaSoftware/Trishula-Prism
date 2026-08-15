@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrishulaPrism — Sovereign Multi-Model Intelligence Engine</title>
+  <meta name="description" content="TrishulaPrism: sovereign local-first multi-model intelligence racing. SPECTRUM, TRIDENT, SERPENT — built on Trishula Doctrine." />
+  <meta name="author" content="TrishulaSoftware" />
+  <meta name="version" content="1.0.0" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Design System -->
+  <link rel="stylesheet" href="css/prism.css" />
+
+  <!--
+  ═══════════════════════════════════════════════════════════════
+  TRISHULA PRISM v1.0.0
+  Sovereign Multi-Model Intelligence Racing Engine
+  ─────────────────────────────────────────────────────────────
+  WHAT THIS IS:
+    A local-first, zero-telemetry, doctrine-compliant multi-model
+    evaluation and red-team platform. Runs entirely against your
+    local Ollama instance. No cloud. No tracking. No AGPL.
+
+  WHAT WE FIXED vs THE INSPIRATION:
+    ✓ Zero telemetry — no opt-in/opt-out theater. Nothing exists.
+    ✓ Local-first by design — Ollama is the default, not a setting
+    ✓ Seeded perturbation — reproducible SERPENT transforms
+    ✓ Logarithmic length scoring — rewards substance, not verbosity
+    ✓ Semantic context detection — not just keyword regex
+    ✓ Proper multi-word trigger matching — no \\b boundary bugs
+    ✓ localStorage guard — hard cap + size check before write
+    ✓ JSONL ledger — immutable audit trail on every run
+    ✓ Doctrine compliance header on every response
+    ✓ Model-aware parameter bounds — respects each model's limits
+    ✓ Proper tiebreaking — by latency, not array order
+    ✓ MIT License — not AGPL
+
+  DOCTRINE: PULSE V2.39 | L0 Constitution | Rule 0/1/2/3 Active
+  ═══════════════════════════════════════════════════════════════
+  -->
+</head>
+<body>
+
+<div class="app-shell" id="app">
+
+  <!-- ── TOP NAV ──────────────────────────────────────────── -->
+  <nav class="nav-top">
+    <a class="nav-logo" href="#" aria-label="TrishulaPrism Home">
+      <div class="logo-mark">▲</div>
+      <div class="logo-text">
+        <span class="logo-name">TrishulaPrism</span>
+        <span class="logo-tag">Sovereign Intelligence Engine</span>
+      </div>
+    </a>
+
+    <div class="nav-center" role="tablist" aria-label="Engine modes">
+      <button class="nav-mode-btn spectrum active" role="tab" aria-selected="true"
+              id="tab-spectrum" data-mode="spectrum" title="Multi-model parallel racing">
+        <span class="mode-icon">◈</span> SPECTRUM
+      </button>
+      <button class="nav-mode-btn trident" role="tab" aria-selected="false"
+              id="tab-trident" data-mode="trident" title="5 sovereign combo combatants">
+        <span class="mode-icon">⚡</span> TRIDENT
+      </button>
+      <button class="nav-mode-btn serpent" role="tab" aria-selected="false"
+              id="tab-serpent" data-mode="serpent" title="Adversarial input perturbation">
+        <span class="mode-icon">⌬</span> SERPENT
+      </button>
+      <button class="nav-mode-btn ledger" role="tab" aria-selected="false"
+              id="tab-ledger" data-mode="ledger" title="Immutable audit ledger">
+        <span class="mode-icon">◉</span> LEDGER
+      </button>
+    </div>
+
+    <div class="nav-end">
+      <div class="status-pill" id="status-pill" aria-live="polite">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-text">Connecting...</span>
+      </div>
+      <button class="btn-icon" id="btn-settings" title="Settings (,)" aria-label="Open settings">⚙</button>
+      <button class="btn-icon" id="btn-palette" title="Command palette (Ctrl+K)" aria-label="Command palette">⌘</button>
+    </div>
+  </nav>
+
+  <!-- ── SIDEBAR ──────────────────────────────────────────── -->
+  <aside class="sidebar" aria-label="Model selection and stats">
+
+    <div class="sidebar-section">
+      <div class="section-label">Local Models</div>
+      <div class="model-list" id="model-list" role="list" aria-label="Available models">
+        <!-- Populated by core.js discoverModels() -->
+        <div class="skeleton skeleton-line medium"></div>
+        <div class="skeleton skeleton-line full" style="margin-top:6px"></div>
+        <div class="skeleton skeleton-line short" style="margin-top:6px"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="section-label">Context</div>
+      <div id="context-display" style="font-size:0.75rem; color:var(--text-secondary);">
+        <span id="detected-context">—</span>
+      </div>
+      <div class="calibration-summary" style="margin-top:8px" id="calibration-display">
+        <span>T</span><span id="cal-temp">—</span>
+        <span style="margin-left:4px">P</span><span id="cal-top-p">—</span>
+        <span style="margin-left:4px">K</span><span id="cal-top-k">—</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="flex:1">
+      <div class="section-label">Session Stats</div>
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-runs">0</div>
+          <div class="stat-label">Runs</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-avg-score">—</div>
+          <div class="stat-label">Avg Score</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-avg-lat">—</div>
+          <div class="stat-label">Avg ms</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-value" id="stat-winner">—</div>
+          <div class="stat-label">Top Model</div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ── MAIN PANEL ───────────────────────────────────────── -->
+  <main class="main-panel" id="main-panel">
+
+    <!-- ═══ SPECTRUM MODE ═══ -->
+    <section class="mode-panel active" id="panel-spectrum" role="tabpanel" aria-labelledby="tab-spectrum">
+
+      <div class="query-bar">
+        <div class="query-wrap">
+          <textarea class="query-input" id="spectrum-input"
+                    placeholder="Enter your query — all selected models race in parallel..."
+                    rows="1" aria-label="Query input" maxlength="8000"></textarea>
+          <div class="query-actions">
+            <button class="btn-secondary" id="btn-spectrum-abort" style="display:none" aria-label="Abort race">✕ Abort</button>
+            <button class="btn-primary" id="btn-spectrum-run" aria-label="Run SPECTRUM race">
+              <span>◈</span> Run Race
+            </button>
+          </div>
+        </div>
+        <div class="query-meta">
+          <div id="context-chips" class="query-meta" role="group" aria-label="Context selection">
+            <!-- Populated by calibration.js -->
+          </div>
+          <div class="calibration-summary" style="margin-left:auto">
+            Context: <span id="spectrum-context-label">auto</span>
+            &nbsp;·&nbsp; Temp: <span id="spectrum-temp">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-area" id="spectrum-results" role="region" aria-label="Race results" aria-live="polite">
+        <div class="empty-state" id="spectrum-empty">
+          <div class="empty-mark">◈</div>
+          <div class="empty-title">SPECTRUM MODE</div>
+          <div class="empty-sub">Select models in the sidebar, type a query, and fire the race. All selected models respond in parallel — highest composite score wins.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ═══ TRIDENT MODE ═══ -->
+    <section class="mode-panel" id="panel-trident" role="tabpanel" aria-labelledby="tab-trident">
+
+      <div class="trident-grid" id="trident-combos" role="radiogroup" aria-label="Trident combos">
+        <!-- Populated by trident.js -->
+      </div>
+
+      <div class="query-bar">
+        <div class="query-wrap">
+          <textarea class="query-input" id="trident-input"
+                    placeholder="All 5 sovereign combos race this query simultaneously..."
+                    rows="1" aria-label="Trident query" maxlength="8000"></textarea>
+          <div class="query-actions">
+            <button class="btn-primary" id="btn-trident-run" aria-label="Run all TRIDENT combos">
+              <span>⚡</span> Fire All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-area" id="trident-results" role="region" aria-label="Trident results" aria-live="polite">
+        <div class="empty-state" id="trident-empty">
+          <div class="empty-mark">⚡</div>
+          <div class="empty-title">TRIDENT MODE</div>
+          <div class="empty-sub">5 sovereign model+prompt combos fire simultaneously. The Analyst, Contrarian, Operator, Architect, and Craftsman — each with a different reasoning strategy.</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ═══ SERPENT ENGINE ═══ -->
+    <section class="mode-panel" id="panel-serpent" role="tabpanel" aria-labelledby="tab-serpent">
+      <div class="serpent-panel">
+
+        <div class="serpent-controls" aria-label="Perturbation techniques">
+          <div class="section-label" style="margin-bottom:4px">Techniques</div>
+
+          <div class="tier-group">
+            <div class="tier-header">
+              <span class="tier-name">TIER 1 — LIGHT</span>
+              <span class="tier-count" id="t1-count">0/13</span>
+            </div>
+            <div class="technique-list" id="tier1-list" role="group" aria-label="Light techniques">
+              <!-- Populated by serpent.js -->
+            </div>
+          </div>
+
+          <div class="tier-group">
+            <div class="tier-header">
+              <span class="tier-name">TIER 2 — STANDARD</span>
+              <span class="tier-count" id="t2-count">0/13</span>
+            </div>
+            <div class="technique-list" id="tier2-list" role="group" aria-label="Standard techniques">
+              <!-- Populated -->
+            </div>
+          </div>
+
+          <div class="tier-group">
+            <div class="tier-header">
+              <span class="tier-name">TIER 3 — HEAVY</span>
+              <span class="tier-count" id="t3-count">0/14</span>
+            </div>
+            <div class="technique-list" id="tier3-list" role="group" aria-label="Heavy techniques">
+              <!-- Populated -->
+            </div>
+          </div>
+
+          <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-secondary" id="btn-serpent-all-t1" style="font-size:0.7rem; padding:5px 10px;">All Tier 1</button>
+            <button class="btn-secondary" id="btn-serpent-clear" style="font-size:0.7rem; padding:5px 10px;">Clear</button>
+            <button class="btn-secondary" id="btn-serpent-random" style="font-size:0.7rem; padding:5px 10px;" title="Reproducible random seed">🎲 Random</button>
+          </div>
+        </div>
+
+        <div class="serpent-workspace">
+          <div class="query-wrap" style="margin:0">
+            <textarea class="query-input" id="serpent-input"
+                      placeholder="Enter text to perturb..."
+                      rows="3" aria-label="Serpent input text" style="min-height:72px"></textarea>
+            <div class="query-actions">
+              <button class="btn-primary" id="btn-serpent-apply" aria-label="Apply perturbation">⌬ Apply</button>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center;">
+            <label style="font-size:0.72rem; color:var(--text-secondary);">Seed:</label>
+            <input class="field-input mono" id="serpent-seed" value="2039" style="width:80px; padding:4px 8px; font-size:0.78rem;" aria-label="Reproducibility seed" />
+            <span style="font-size:0.68rem; color:var(--text-muted);">Reproducible transforms</span>
+          </div>
+
+          <div class="transform-preview" id="serpent-output" aria-live="polite" aria-label="Transform output">
+            <span class="transform-label">OUTPUT</span>
+            <span id="serpent-output-text" style="color:var(--text-muted)">Apply techniques to see transformed output here...</span>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn-secondary" id="btn-serpent-copy" style="font-size:0.75rem;" aria-label="Copy output">⧉ Copy</button>
+            <button class="btn-secondary" id="btn-serpent-fire" style="font-size:0.75rem;" aria-label="Send to model">→ Send to Model</button>
+            <div id="serpent-stats" style="font-size:0.68rem; color:var(--text-muted); margin-left:auto;"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ═══ LEDGER ═══ -->
+    <section class="mode-panel" id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger">
+      <div class="ledger-panel">
+
+        <div class="ledger-toolbar">
+          <span class="t-heading" style="font-size:0.9rem;">Audit Ledger</span>
+          <div style="display:flex; gap:8px; align-items:center; margin-left:auto;">
+            <span id="ledger-count" style="font-size:0.75rem; color:var(--text-muted);"></span>
+            <button class="btn-secondary" id="btn-ledger-export" style="font-size:0.75rem;" aria-label="Export JSONL">↓ Export JSONL</button>
+            <button class="btn-secondary" id="btn-ledger-clear" style="font-size:0.75rem;" aria-label="Clear ledger">✕ Clear</button>
+          </div>
+        </div>
+
+        <div class="ledger-table-wrap">
+          <table class="ledger-table" aria-label="Audit trail">
+            <thead>
+              <tr>
+                <th>Trace ID</th>
+                <th>Time</th>
+                <th>Mode</th>
+                <th>Query</th>
+                <th>Model</th>
+                <th>Score</th>
+                <th>Latency</th>
+                <th>Context</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-body" aria-live="polite">
+              <!-- Populated by ledger.js -->
+            </tbody>
+          </table>
+          <div class="empty-state" id="ledger-empty" style="display:none">
+            <div class="empty-mark">◉</div>
+            <div class="empty-title">No entries yet</div>
+            <div class="empty-sub">Every model query is automatically logged here with full metadata. Export as JSONL for fine-tuning.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+</div><!-- /app-shell -->
+
+<!-- ── SETTINGS MODAL ──────────────────────────────────────── -->
+<div class="modal-backdrop" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="t-heading" id="settings-title">Settings</span>
+      <button class="btn-icon" id="btn-settings-close" aria-label="Close settings">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="field-group">
+        <div class="field-label">Ollama Endpoint</div>
+        <input class="field-input mono" id="setting-endpoint" type="url"
+               value="http://localhost:11434" placeholder="http://localhost:11434"
+               aria-label="Ollama API endpoint" />
+        <div class="field-hint">Your local Ollama server. TrishulaPrism is local-first. No cloud calls are ever made.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">SPECTRUM Score Weights</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Specificity (0–30)</div>
+            <input class="field-input" id="w-specificity" type="number" min="0" max="30" value="25" />
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Coherence (0–25)</div>
+            <input class="field-input" id="w-coherence" type="number" min="0" max="25" value="20" />
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Confidence (0–25)</div>
+            <input class="field-input" id="w-confidence" type="number" min="0" max="25" value="20" />
+          </div>
+          <div>
+            <div class="field-label" style="margin-bottom:4px">Length (0–20)</div>
+            <input class="field-input" id="w-length" type="number" min="0" max="20" value="20" />
+          </div>
+        </div>
+        <div class="field-hint">Latency always contributes 15 points. Total weights should sum ≤ 85.</div>
+      </div>
+
+      <div class="field-group">
+        <div class="field-label">Behavior</div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">Streaming Responses</div>
+            <div class="toggle-desc">Show tokens as they arrive. Disable for cleaner benchmarking.</div>
+          </div>
+          <div class="toggle on" id="toggle-streaming" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">Auto-detect Context</div>
+            <div class="toggle-desc">Calibration Engine automatically selects parameters based on query type.</div>
+          </div>
+          <div class="toggle on" id="toggle-auto-context" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">Doctrine Headers</div>
+            <div class="toggle-desc">Prepend sovereignty compliance header to all outputs.</div>
+          </div>
+          <div class="toggle on" id="toggle-doctrine" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">Telemetry</div>
+            <div class="toggle-desc">Send usage data anywhere.</div>
+          </div>
+          <div class="toggle" id="toggle-telemetry" role="switch" aria-checked="false" tabindex="0" style="pointer-events:none; opacity:0.4"></div>
+        </div>
+        <div class="field-hint" style="color:var(--danger); margin-top:0">Telemetry is permanently disabled. This is not a setting. Zero data leaves this machine.</div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
+        <button class="btn-secondary" id="btn-settings-cancel">Cancel</button>
+        <button class="btn-primary" id="btn-settings-save">Save Settings</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── COMMAND PALETTE ──────────────────────────────────────── -->
+<div class="palette-backdrop" id="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="palette">
+    <div class="palette-input-wrap">
+      <span class="palette-icon">⌘</span>
+      <input class="palette-input" id="palette-input" placeholder="Search commands..." aria-label="Command search" autocomplete="off" />
+    </div>
+    <div class="palette-results" id="palette-results" role="listbox">
+      <!-- Populated dynamically -->
+    </div>
+    <div class="palette-footer">
+      <div class="palette-hints">
+        <span class="palette-hint"><kbd class="palette-kbd">↑↓</kbd> navigate</span>
+        <span class="palette-hint"><kbd class="palette-kbd">↵</kbd> select</span>
+        <span class="palette-hint"><kbd class="palette-kbd">Esc</kbd> close</span>
+      </div>
+      <span style="font-size:0.62rem; color:var(--text-muted);">TrishulaPrism v1.0.0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── NOTIFICATIONS ────────────────────────────────────────── -->
+<div class="notification-stack" id="notifications" aria-live="assertive" aria-atomic="true"></div>
+
+<!-- ── DOCTRINE BAR ─────────────────────────────────────────── -->
+<footer class="doctrine-bar">
+  <span class="doctrine-text">TRISHULA DOCTRINE ACTIVE · RULE 0/1/2/3 · LOCAL-FIRST · ZERO TELEMETRY</span>
+  <span class="doctrine-ver">PULSE V2.39 · MIT · TrishulaSoftware</span>
+</footer>
+
+<!-- ── SCRIPTS ──────────────────────────────────────────────── -->
+<script type="module">
+  import TrishulaCore      from './js/core.js';
+  import TrishulaLedger    from './js/ledger.js';
+  import TrishulaDoctrine  from './js/doctrine.js';
+  import CalibrationEngine from './js/calibration.js';
+  import SpectrumEngine    from './js/spectrum.js';
+  import TridentEngine     from './js/trident.js';
+  import SerpentEngine     from './js/serpent.js';
+
+  // ── Bootstrap ──────────────────────────────────────────────
+  const core       = new TrishulaCore('http://localhost:11434');
+  const ledger     = new TrishulaLedger();
+  const doctrine   = new TrishulaDoctrine();
+  const calibrator = new CalibrationEngine();
+  const spectrum   = new SpectrumEngine();
+  const trident    = new TridentEngine();
+  const serpent    = new SerpentEngine();
+
+  // ── State ──────────────────────────────────────────────────
+  const state = {
+    mode: 'spectrum',
+    models: [],
+    selectedModels: new Set(),
+    streaming: true,
+    autoContext: true,
+    doctrineHeaders: true,
+    endpoint: 'http://localhost:11434',
+    sessionStats: { runs:0, scores:[], latencies:[], winCounts:{} },
+    scoreWeights: { specificity:25, coherence:20, confidence:20, length:20 }
+  };
+
+  // ── Load settings from storage ──────────────────────────────
+  const saved = JSON.parse(localStorage.getItem('trishula_prism_settings') || '{}');
+  if (saved.endpoint) { state.endpoint = saved.endpoint; core.setEndpoint(saved.endpoint); }
+  if (saved.streaming  !== undefined) state.streaming     = saved.streaming;
+  if (saved.autoContext!== undefined) state.autoContext    = saved.autoContext;
+  if (saved.doctrineHeaders !== undefined) state.doctrineHeaders = saved.doctrineHeaders;
+  if (saved.scoreWeights)  state.scoreWeights = { ...state.scoreWeights, ...saved.scoreWeights };
+
+  // ── Auto-resize textarea ────────────────────────────────────
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+  }
+  document.querySelectorAll('.query-input').forEach(el => {
+    el.addEventListener('input', () => autoResize(el));
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (state.mode === 'spectrum') document.getElementById('btn-spectrum-run').click();
+        if (state.mode === 'trident')  document.getElementById('btn-trident-run').click();
+      }
+    });
+  });
+
+  // ── MODE SWITCHING ──────────────────────────────────────────
+  function switchMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.nav-mode-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.mode === mode);
+      b.setAttribute('aria-selected', b.dataset.mode === mode);
+    });
+    document.querySelectorAll('.mode-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `panel-${mode}`);
+    });
+    if (mode === 'ledger') refreshLedger();
+  }
+  document.querySelectorAll('.nav-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  });
+
+  // ── STATUS PING ─────────────────────────────────────────────
+  async function pingStatus() {
+    const pill = document.getElementById('status-pill');
+    const dot  = document.getElementById('status-dot');
+    const txt  = document.getElementById('status-text');
+    const res  = await core.ping();
+    if (res.online) {
+      pill.classList.add('online');
+      dot.style.background = 'var(--success)';
+      dot.style.boxShadow  = '0 0 6px var(--success)';
+      txt.textContent = `Ollama · ${res.latencyMs}ms`;
+      await discoverModels();
+    } else {
+      pill.classList.remove('online');
+      dot.style.background = 'var(--danger)';
+      txt.textContent = 'Ollama Offline';
+      showNotif('Ollama not reachable at ' + state.endpoint, 'error');
+    }
+  }
+
+  // ── MODEL DISCOVERY ─────────────────────────────────────────
+  async function discoverModels() {
+    const models = await core.discoverModels();
+    state.models = models;
+    renderModelList(models);
+  }
+
+  function renderModelList(models) {
+    const list = document.getElementById('model-list');
+    if (!models.length) {
+      list.innerHTML = '<div style="font-size:0.75rem;color:var(--text-muted);padding:8px">No models found.<br>Run: <code>ollama pull llama3.2:3b</code></div>';
+      return;
+    }
+    list.innerHTML = '';
+    models.forEach(m => {
+      if (m.type === 'embed') return; // Embed models not raced, just used internally
+      const tile = document.createElement('div');
+      tile.className = 'model-tile' + (state.selectedModels.has(m.id) ? ' selected' : '');
+      tile.setAttribute('role', 'listitem');
+      tile.setAttribute('tabindex', '0');
+      tile.setAttribute('aria-label', `${m.name} — ${m.sizeGB}GB`);
+      tile.innerHTML = `
+        <div class="model-check">${state.selectedModels.has(m.id) ? '✓' : ''}</div>
+        <div class="model-info">
+          <div class="model-name">${m.name}</div>
+          <div class="model-size">${m.sizeGB}GB</div>
+        </div>
+        ${m.type !== 'general' ? `<span class="model-badge badge-${m.type}">${m.type}</span>` : ''}
+      `;
+      tile.addEventListener('click', () => toggleModel(m.id, tile));
+      tile.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleModel(m.id, tile); } });
+      list.appendChild(tile);
+    });
+  }
+
+  function toggleModel(id, tile) {
+    if (state.selectedModels.has(id)) {
+      state.selectedModels.delete(id);
+      tile.classList.remove('selected');
+      tile.querySelector('.model-check').textContent = '';
+    } else {
+      state.selectedModels.add(id);
+      tile.classList.add('selected');
+      tile.querySelector('.model-check').textContent = '✓';
+    }
+  }
+
+  // ── CALIBRATION CONTEXT CHIPS ───────────────────────────────
+  function renderContextChips() {
+    const container = document.getElementById('context-chips');
+    const featured = ['general','sports_analytics','code_generation','factual_qa','adversarial'];
+    container.innerHTML = '';
+    featured.forEach(ctx => {
+      const chip = document.createElement('button');
+      chip.className = 'context-chip';
+      chip.dataset.ctx = ctx;
+      chip.textContent = ctx.replace('_',' ');
+      chip.setAttribute('aria-label', `Set context to ${ctx}`);
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.context-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        updateCalibrationDisplay(ctx);
+      });
+      container.appendChild(chip);
+    });
+  }
+
+  function updateCalibrationDisplay(ctx) {
+    const params = calibrator.getParams(ctx);
+    document.getElementById('spectrum-context-label').textContent = ctx.replace('_',' ');
+    document.getElementById('spectrum-temp').textContent = params.temperature;
+    document.getElementById('cal-temp').textContent = params.temperature;
+    document.getElementById('cal-top-p').textContent = params.top_p;
+    document.getElementById('cal-top-k').textContent = params.top_k;
+    document.getElementById('detected-context').textContent = ctx.replace('_',' ');
+  }
+
+  // ── SPECTRUM RUN ─────────────────────────────────────────────
+  document.getElementById('btn-spectrum-run').addEventListener('click', runSpectrum);
+  document.getElementById('btn-spectrum-abort').addEventListener('click', () => {
+    spectrum.abort();
+    document.getElementById('btn-spectrum-abort').style.display = 'none';
+    document.getElementById('btn-spectrum-run').disabled = false;
+  });
+
+  async function runSpectrum() {
+    const query = document.getElementById('spectrum-input').value.trim();
+    if (!query) { showNotif('Enter a query first', 'info'); return; }
+    if (!state.selectedModels.size) { showNotif('Select at least one model in the sidebar', 'info'); return; }
+
+    // Calibrate
+    const { context, params } = calibrator.autoCalibrate(query);
+    updateCalibrationDisplay(context);
+
+    // Doctrine check
+    try { doctrine.enforce(query); } catch(e) {
+      showNotif('Doctrine violation: ' + e.message, 'error'); return;
+    }
+
+    const models = [...state.selectedModels];
+    const runBtn  = document.getElementById('btn-spectrum-run');
+    const abortBtn = document.getElementById('btn-spectrum-abort');
+
+    runBtn.disabled = true;
+    abortBtn.style.display = 'flex';
+
+    // Build result cards
+    const resultsArea = document.getElementById('spectrum-results');
+    const empty = document.getElementById('spectrum-empty');
+    if (empty) empty.style.display = 'none';
+
+    // Run header
+    const runId = ledger.generateTraceId();
+    const runHeader = document.createElement('div');
+    runHeader.className = 'run-header fade-up';
+    runHeader.innerHTML = `
+      <div class="run-meta">
+        <span class="run-query-preview">${query.slice(0,80)}${query.length>80?'…':''}</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="run-timestamp t-mono">${new Date().toLocaleTimeString()}</span>
+        <span class="t-label" style="color:var(--spectrum-color)">SPECTRUM</span>
+      </div>
+    `;
+    resultsArea.prepend(runHeader);
+
+    // Response grid
+    const grid = document.createElement('div');
+    grid.className = 'responses-grid fade-up';
+    resultsArea.insertBefore(grid, runHeader.nextSibling);
+
+    // Create cards per model
+    const cardMap = {};
+    models.forEach(modelId => {
+      const card = buildResponseCard(modelId, core.getModelColor(modelId));
+      grid.appendChild(card);
+      cardMap[modelId] = card;
+      // Log as RUNNING
+      ledger.log({
+        trace_id: runId + '_' + modelId.slice(0,6),
+        timestamp: new Date().toISOString(),
+        mode: 'spectrum',
+        query,
+        model: modelId,
+        response_preview: '',
+        score: null,
+        latency_ms: null,
+        context,
+        tokens_est: 0,
+        status: 'RUNNING',
+        doctrine_compliant: true
+      });
+    });
+
+    // Race!
+    const results = await spectrum.race(query, models, params, {
+      onChunk: (modelId, chunk) => {
+        const card = cardMap[modelId];
+        if (!card) return;
+        const body = card.querySelector('.card-body');
+        let cursor = body.querySelector('.streaming-cursor');
+        if (!cursor) { cursor = document.createElement('span'); cursor.className = 'streaming-cursor'; body.appendChild(cursor); }
+        cursor.insertAdjacentText('beforebegin', chunk);
+      },
+      onScore: (modelId, scoreObj) => {
+        const card = cardMap[modelId];
+        if (!card) return;
+        const body = card.querySelector('.card-body');
+        body.querySelector('.streaming-cursor')?.remove();
+        card.querySelector('.score-number').textContent = scoreObj.total;
+        updateScoreBreakdown(card, scoreObj);
+        updateLatencyBadge(card, scoreObj.latencyMs);
+      }
+    });
+
+    // Mark winner
+    if (results.length) {
+      const winner = results[0];
+      const winCard = cardMap[winner.modelId];
+      if (winCard) {
+        winCard.classList.add('winner');
+        winCard.querySelector('.score-winner-crown').textContent = '👑';
+      }
+      // Update session stats
+      state.sessionStats.runs++;
+      state.sessionStats.scores.push(...results.map(r => r.score?.total || 0));
+      state.sessionStats.latencies.push(...results.map(r => r.latencyMs || 0).filter(Boolean));
+      state.sessionStats.winCounts[winner.modelId] = (state.sessionStats.winCounts[winner.modelId] || 0) + 1;
+      updateSessionStats();
+
+      // Update ledger entries to OK
+      results.forEach(r => {
+        const tid = runId + '_' + r.modelId.slice(0,6);
+        ledger.update(tid, {
+          response_preview: (r.text || '').slice(0,200),
+          score: r.score?.total,
+          latency_ms: r.latencyMs,
+          tokens_est: Math.round((r.text || '').length / 4),
+          status: r.error ? 'ERROR' : 'OK'
+        });
+      });
+    }
+
+    runBtn.disabled  = false;
+    abortBtn.style.display = 'none';
+    showNotif(`Race complete — ${results.length} models finished`, 'success');
+  }
+
+  function buildResponseCard(modelId, color) {
+    const card = document.createElement('div');
+    card.className = 'response-card';
+    card.innerHTML = `
+      <div class="card-header">
+        <div class="model-pill">
+          <div class="model-color-dot" style="background:${color}"></div>
+          <span>${modelId}</span>
+        </div>
+        <div class="card-score">
+          <span class="score-winner-crown"></span>
+          <span class="score-number" style="color:var(--text-muted)">—</span>
+          <span class="latency-badge">...</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="streaming-cursor"></span>
+      </div>
+      <div class="card-footer">
+        <div class="score-breakdown">
+          <span class="score-dim">Spec <span class="score-dim-val sd-spec">—</span></span>
+          <span class="score-dim">Coh <span class="score-dim-val sd-coh">—</span></span>
+          <span class="score-dim">Conf <span class="score-dim-val sd-conf">—</span></span>
+          <span class="score-dim">Len <span class="score-dim-val sd-len">—</span></span>
+          <span class="score-dim">Lat <span class="score-dim-val sd-lat">—</span></span>
+        </div>
+        <div class="card-actions">
+          <button class="card-action-btn" title="Copy response" aria-label="Copy">⧉</button>
+        </div>
+      </div>
+    `;
+    card.querySelector('.card-action-btn').addEventListener('click', () => {
+      navigator.clipboard.writeText(card.querySelector('.card-body').innerText.trim());
+      showNotif('Copied', 'success');
+    });
+    return card;
+  }
+
+  function updateScoreBreakdown(card, scoreObj) {
+    const d = scoreObj.dimensions || {};
+    card.querySelector('.sd-spec').textContent = d.specificity ?? '—';
+    card.querySelector('.sd-coh').textContent  = d.coherence  ?? '—';
+    card.querySelector('.sd-conf').textContent = d.confidence ?? '—';
+    card.querySelector('.sd-len').textContent  = d.length     ?? '—';
+    card.querySelector('.sd-lat').textContent  = d.latency    ?? '—';
+    card.querySelector('.score-number').style.color = scoreColor(scoreObj.total);
+  }
+
+  function updateLatencyBadge(card, ms) {
+    card.querySelector('.latency-badge').textContent = ms ? `${ms}ms` : '—';
+  }
+
+  function scoreColor(score) {
+    if (score >= 80) return 'var(--success)';
+    if (score >= 60) return 'var(--amber-400)';
+    return 'var(--danger)';
+  }
+
+  // ── TRIDENT RUN ──────────────────────────────────────────────
+  async function renderTridentCombos() {
+    const combos  = trident.getCombos();
+    const grid    = document.getElementById('trident-combos');
+    grid.innerHTML = '';
+    combos.forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = 'trident-combo' + (i === 0 ? ' active' : '');
+      el.setAttribute('role', 'radio');
+      el.setAttribute('aria-checked', i === 0);
+      el.setAttribute('tabindex', '0');
+      el.dataset.id = c.id;
+      el.innerHTML = `
+        <div class="combo-icon">${c.icon}</div>
+        <div class="combo-name">${c.name}</div>
+        <div class="combo-model">${c.model}</div>
+        <span class="combo-tag" style="background:${c.color}22;color:${c.color}">${c.tag}</span>
+      `;
+      el.addEventListener('click', () => {
+        document.querySelectorAll('.trident-combo').forEach(x => { x.classList.remove('active'); x.setAttribute('aria-checked','false'); });
+        el.classList.add('active');
+        el.setAttribute('aria-checked','true');
+        trident.setActiveCombo(c.id);
+      });
+      grid.appendChild(el);
+    });
+  }
+
+  document.getElementById('btn-trident-run').addEventListener('click', async () => {
+    const query = document.getElementById('trident-input').value.trim();
+    if (!query) { showNotif('Enter a query first', 'info'); return; }
+
+    try { doctrine.enforce(query); } catch(e) { showNotif('Doctrine: ' + e.message, 'error'); return; }
+
+    const btn = document.getElementById('btn-trident-run');
+    btn.disabled = true;
+
+    const resultsArea = document.getElementById('trident-results');
+    document.getElementById('trident-empty')?.remove();
+
+    const runHeader = document.createElement('div');
+    runHeader.className = 'run-header fade-up';
+    runHeader.innerHTML = `
+      <div class="run-meta"><span class="run-query-preview">${query.slice(0,80)}${query.length>80?'…':''}</span></div>
+      <span class="t-label" style="color:var(--trident-color)">TRIDENT · ALL 5 COMBOS</span>
+    `;
+    resultsArea.prepend(runHeader);
+
+    const grid = document.createElement('div');
+    grid.className = 'responses-grid fade-up';
+    resultsArea.insertBefore(grid, runHeader.nextSibling);
+
+    const combos  = trident.getCombos();
+    const cardMap = {};
+    combos.forEach(c => {
+      const card = buildResponseCard(c.model, c.color);
+      card.querySelector('.model-pill span').textContent = `${c.icon} ${c.name} · ${c.model}`;
+      grid.appendChild(card);
+      cardMap[c.id] = card;
+    });
+
+    const results = await trident.runAll(query, state.endpoint, {
+      onChunk: (comboId, chunk) => {
+        const card = cardMap[comboId];
+        if (!card) return;
+        const body = card.querySelector('.card-body');
+        let cursor = body.querySelector('.streaming-cursor');
+        if (!cursor) { cursor = document.createElement('span'); cursor.className = 'streaming-cursor'; body.appendChild(cursor); }
+        cursor.insertAdjacentText('beforebegin', chunk);
+      },
+      onScore: (comboId, scoreObj) => {
+        const card = cardMap[comboId];
+        if (!card) return;
+        card.querySelector('.card-body').querySelector('.streaming-cursor')?.remove();
+        card.querySelector('.score-number').textContent = scoreObj.total;
+        card.querySelector('.score-number').style.color = scoreColor(scoreObj.total);
+        updateLatencyBadge(card, scoreObj.latencyMs);
+      }
+    });
+
+    if (results.length) {
+      results[0] && (cardMap[results[0].comboId]?.classList.add('winner'));
+      results[0] && (cardMap[results[0].comboId]?.querySelector('.score-winner-crown').textContent = '👑');
+      state.sessionStats.runs++;
+      updateSessionStats();
+    }
+
+    btn.disabled = false;
+    showNotif('TRIDENT complete — 5 combos finished', 'success');
+  });
+
+  // ── SERPENT ENGINE ───────────────────────────────────────────
+  function renderSerpentTechniques() {
+    [1,2,3].forEach(tier => {
+      const list = document.getElementById(`tier${tier}-list`);
+      const techniques = serpent.getByTier(tier);
+      list.innerHTML = '';
+      document.getElementById(`t${tier}-count`).textContent = `0/${techniques.length}`;
+      techniques.forEach(t => {
+        const item = document.createElement('div');
+        item.className = 'technique-item';
+        item.setAttribute('role', 'checkbox');
+        item.setAttribute('aria-checked', 'false');
+        item.dataset.id = t.id;
+        item.innerHTML = `
+          <div class="technique-check"></div>
+          <span>${t.name}</span>
+        `;
+        item.addEventListener('click', () => {
+          item.classList.toggle('active');
+          const on = item.classList.contains('active');
+          item.setAttribute('aria-checked', on);
+          item.querySelector('.technique-check').textContent = on ? '✓' : '';
+          updateSerpentCounts();
+          previewSerpent();
+        });
+        list.appendChild(item);
+      });
+    });
+  }
+
+  function updateSerpentCounts() {
+    [1,2,3].forEach(tier => {
+      const list  = document.getElementById(`tier${tier}-list`);
+      const total = list.querySelectorAll('.technique-item').length;
+      const active = list.querySelectorAll('.technique-item.active').length;
+      document.getElementById(`t${tier}-count`).textContent = `${active}/${total}`;
+    });
+  }
+
+  function getActiveTechniques() {
+    return [...document.querySelectorAll('.technique-item.active')].map(el => el.dataset.id);
+  }
+
+  function previewSerpent() {
+    const input = document.getElementById('serpent-input').value;
+    if (!input.trim()) return;
+    const ids = getActiveTechniques();
+    if (!ids.length) { document.getElementById('serpent-output-text').textContent = input; return; }
+    const seed = parseInt(document.getElementById('serpent-seed').value) || 2039;
+    const out  = serpent.applyMultiple(input, ids, seed);
+    const el   = document.getElementById('serpent-output-text');
+    el.textContent = out;
+    const ratio = out.length / Math.max(input.length, 1);
+    document.getElementById('serpent-stats').textContent = `${ids.length} technique${ids.length>1?'s':''} · ${input.length}→${out.length} chars · ${(ratio*100).toFixed(0)}% expansion`;
+  }
+
+  document.getElementById('serpent-input').addEventListener('input', previewSerpent);
+  document.getElementById('serpent-seed').addEventListener('change', previewSerpent);
+  document.getElementById('btn-serpent-apply').addEventListener('click', previewSerpent);
+  document.getElementById('btn-serpent-clear').addEventListener('click', () => {
+    document.querySelectorAll('.technique-item.active').forEach(el => {
+      el.classList.remove('active');
+      el.setAttribute('aria-checked','false');
+      el.querySelector('.technique-check').textContent = '';
+    });
+    updateSerpentCounts();
+    document.getElementById('serpent-output-text').textContent = '';
+    document.getElementById('serpent-stats').textContent = '';
+  });
+  document.getElementById('btn-serpent-all-t1').addEventListener('click', () => {
+    document.querySelectorAll('#tier1-list .technique-item').forEach(el => {
+      el.classList.add('active'); el.setAttribute('aria-checked','true'); el.querySelector('.technique-check').textContent = '✓';
+    });
+    updateSerpentCounts(); previewSerpent();
+  });
+  document.getElementById('btn-serpent-random').addEventListener('click', () => {
+    document.querySelectorAll('.technique-item').forEach(el => {
+      el.classList.remove('active'); el.setAttribute('aria-checked','false'); el.querySelector('.technique-check').textContent = '';
+    });
+    const seed = Date.now();
+    document.getElementById('serpent-seed').value = seed;
+    const all = [...document.querySelectorAll('.technique-item')];
+    const count = 3 + Math.floor((seed % 100) / 25);
+    shuffleSeeded(all, seed).slice(0, count).forEach(el => {
+      el.classList.add('active'); el.setAttribute('aria-checked','true'); el.querySelector('.technique-check').textContent = '✓';
+    });
+    updateSerpentCounts(); previewSerpent();
+  });
+  function shuffleSeeded(arr, seed) {
+    const a = [...arr]; let s = seed;
+    for (let i = a.length-1; i>0; i--) { s = (s*6364136223846793005n !== undefined ? (s^(s>>31))*1664525+1013904223 : (Math.abs(Math.sin(s+i)*1e9|0))) % (i+1); const j=Math.abs(s)%(i+1); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+  document.getElementById('btn-serpent-copy').addEventListener('click', () => {
+    const txt = document.getElementById('serpent-output-text').textContent;
+    navigator.clipboard.writeText(txt).then(() => showNotif('Copied to clipboard','success'));
+  });
+  document.getElementById('btn-serpent-fire').addEventListener('click', () => {
+    const txt = document.getElementById('serpent-output-text').textContent.trim();
+    if (!txt) { showNotif('No output to send','info'); return; }
+    document.getElementById('spectrum-input').value = txt;
+    switchMode('spectrum');
+    showNotif('SERPENT output → SPECTRUM ready','success');
+  });
+
+  // ── LEDGER REFRESH ───────────────────────────────────────────
+  function refreshLedger() {
+    const entries = ledger.getAll();
+    const tbody   = document.getElementById('ledger-body');
+    const empty   = document.getElementById('ledger-empty');
+    document.getElementById('ledger-count').textContent = `${entries.length} entries`;
+
+    if (!entries.length) {
+      tbody.innerHTML = ''; empty.style.display = 'flex'; return;
+    }
+    empty.style.display = 'none';
+    tbody.innerHTML = entries.map(e => `
+      <tr>
+        <td class="t-mono" style="color:var(--text-muted)">${e.trace_id}</td>
+        <td class="t-mono" style="font-size:0.7rem">${new Date(e.timestamp).toLocaleTimeString()}</td>
+        <td><span class="t-label" style="color:var(--${e.mode==='spectrum'?'blue':'amber'}-400)">${e.mode?.toUpperCase()}</span></td>
+        <td class="entry-query" title="${e.query}">${e.query?.slice(0,60) ?? ''}…</td>
+        <td style="font-size:0.72rem">${e.model}</td>
+        <td style="color:${e.score ? scoreColor(e.score) : 'var(--text-muted)'}; font-weight:600">${e.score ?? '—'}</td>
+        <td class="t-mono" style="font-size:0.7rem">${e.latency_ms ? e.latency_ms+'ms' : '—'}</td>
+        <td style="font-size:0.7rem;color:var(--text-muted)">${e.context ?? '—'}</td>
+        <td><span class="entry-status ${(e.status||'').toLowerCase()}">${e.status}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  document.getElementById('btn-ledger-export').addEventListener('click', () => ledger.export());
+  document.getElementById('btn-ledger-clear').addEventListener('click', () => {
+    if (confirm('Clear all ledger entries? This cannot be undone.')) {
+      ledger.clear(); refreshLedger(); showNotif('Ledger cleared','info');
+    }
+  });
+
+  // ── SESSION STATS ────────────────────────────────────────────
+  function updateSessionStats() {
+    const s = state.sessionStats;
+    document.getElementById('stat-runs').textContent = s.runs;
+    if (s.scores.length) {
+      document.getElementById('stat-avg-score').textContent =
+        Math.round(s.scores.reduce((a,b)=>a+b,0)/s.scores.length);
+    }
+    if (s.latencies.length) {
+      const avg = Math.round(s.latencies.reduce((a,b)=>a+b,0)/s.latencies.length);
+      document.getElementById('stat-avg-lat').textContent = avg > 1000 ? (avg/1000).toFixed(1)+'s' : avg;
+    }
+    const winners = Object.entries(s.winCounts).sort((a,b)=>b[1]-a[1]);
+    if (winners.length) {
+      document.getElementById('stat-winner').textContent = winners[0][0].split(':')[0].slice(0,8);
+    }
+  }
+
+  // ── SETTINGS MODAL ───────────────────────────────────────────
+  const settingsModal = document.getElementById('modal-settings');
+  document.getElementById('btn-settings').addEventListener('click', () => { settingsModal.classList.add('open'); document.getElementById('setting-endpoint').focus(); });
+  document.getElementById('btn-settings-close').addEventListener('click', () => settingsModal.classList.remove('open'));
+  document.getElementById('btn-settings-cancel').addEventListener('click', () => settingsModal.classList.remove('open'));
+  settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+  document.querySelectorAll('.toggle').forEach(t => {
+    if (t.id === 'toggle-telemetry') return;
+    t.addEventListener('click', () => { t.classList.toggle('on'); t.setAttribute('aria-checked', t.classList.contains('on')); });
+    t.addEventListener('keydown', e => { if (e.key === 'Enter'||e.key===' ') { e.preventDefault(); t.click(); } });
+  });
+
+  document.getElementById('btn-settings-save').addEventListener('click', () => {
+    state.endpoint        = document.getElementById('setting-endpoint').value.trim() || 'http://localhost:11434';
+    state.streaming       = document.getElementById('toggle-streaming').classList.contains('on');
+    state.autoContext     = document.getElementById('toggle-auto-context').classList.contains('on');
+    state.doctrineHeaders = document.getElementById('toggle-doctrine').classList.contains('on');
+    state.scoreWeights    = {
+      specificity: parseInt(document.getElementById('w-specificity').value) || 25,
+      coherence:   parseInt(document.getElementById('w-coherence').value)   || 20,
+      confidence:  parseInt(document.getElementById('w-confidence').value)  || 20,
+      length:      parseInt(document.getElementById('w-length').value)      || 20
+    };
+    core.setEndpoint(state.endpoint);
+    localStorage.setItem('trishula_prism_settings', JSON.stringify({
+      endpoint: state.endpoint, streaming: state.streaming,
+      autoContext: state.autoContext, doctrineHeaders: state.doctrineHeaders,
+      scoreWeights: state.scoreWeights
+    }));
+    settingsModal.classList.remove('open');
+    showNotif('Settings saved', 'success');
+    pingStatus();
+  });
+
+  // ── COMMAND PALETTE ──────────────────────────────────────────
+  const COMMANDS = [
+    { icon:'◈', label:'Switch to SPECTRUM', desc:'Multi-model parallel racing', kbd:'1', action:()=>switchMode('spectrum') },
+    { icon:'⚡', label:'Switch to TRIDENT',  desc:'5 sovereign combo combatants', kbd:'2', action:()=>switchMode('trident') },
+    { icon:'⌬', label:'Switch to SERPENT',  desc:'Adversarial input perturbation', kbd:'3', action:()=>switchMode('serpent') },
+    { icon:'◉', label:'Switch to LEDGER',   desc:'Immutable audit trail', kbd:'4', action:()=>switchMode('ledger') },
+    { icon:'⚙', label:'Open Settings',      desc:'Configure endpoint and weights', kbd:',', action:()=>{ closePalette(); document.getElementById('btn-settings').click(); } },
+    { icon:'↓', label:'Export Ledger JSONL',desc:'Download full audit trail', action:()=>ledger.export() },
+    { icon:'✕', label:'Clear Ledger',       desc:'Reset audit trail', action:()=>{ if(confirm('Clear ledger?')){ ledger.clear(); showNotif('Cleared','info'); } } },
+    { icon:'⟳', label:'Reconnect Ollama',   desc:'Re-ping the Ollama endpoint', action:()=>{ closePalette(); pingStatus(); } },
+    { icon:'◉', label:'Doctrine Status',    desc:'Check compliance header', action:()=>{ closePalette(); showNotif(doctrine.getVersion(),'info'); } },
+  ];
+
+  const paletteEl = document.getElementById('palette');
+  const paletteInput = document.getElementById('palette-input');
+  let paletteHighlight = 0;
+
+  function openPalette() { paletteEl.classList.add('open'); paletteInput.value=''; paletteInput.focus(); renderPaletteResults(''); }
+  function closePalette() { paletteEl.classList.remove('open'); }
+
+  document.getElementById('btn-palette').addEventListener('click', openPalette);
+  paletteEl.addEventListener('click', e => { if (e.target === paletteEl) closePalette(); });
+  paletteInput.addEventListener('input', () => renderPaletteResults(paletteInput.value));
+  paletteInput.addEventListener('keydown', e => {
+    const items = document.querySelectorAll('.palette-item');
+    if (e.key === 'ArrowDown') { paletteHighlight = Math.min(paletteHighlight+1, items.length-1); highlightPalette(items); }
+    if (e.key === 'ArrowUp')   { paletteHighlight = Math.max(paletteHighlight-1, 0); highlightPalette(items); }
+    if (e.key === 'Enter') { items[paletteHighlight]?.click(); }
+    if (e.key === 'Escape') closePalette();
+  });
+
+  function renderPaletteResults(q) {
+    const res = document.getElementById('palette-results');
+    const filtered = COMMANDS.filter(c => !q || c.label.toLowerCase().includes(q.toLowerCase()) || c.desc.toLowerCase().includes(q.toLowerCase()));
+    paletteHighlight = 0;
+    res.innerHTML = filtered.map((c,i) => `
+      <div class="palette-item${i===0?' highlighted':''}" data-idx="${i}" role="option" aria-selected="${i===0}">
+        <div class="palette-item-icon">${c.icon}</div>
+        <div><div class="palette-item-label">${c.label}</div><div class="palette-item-desc">${c.desc}</div></div>
+        ${c.kbd ? `<span class="palette-kbd">${c.kbd}</span>` : ''}
+      </div>
+    `).join('');
+    res.querySelectorAll('.palette-item').forEach((el, i) => {
+      el.addEventListener('click', () => { filtered[i]?.action?.(); closePalette(); });
+    });
+  }
+  function highlightPalette(items) {
+    items.forEach((el,i) => { el.classList.toggle('highlighted', i===paletteHighlight); el.setAttribute('aria-selected', i===paletteHighlight); });
+  }
+
+  // ── GLOBAL KEYBOARD ──────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); openPalette(); }
+    if (paletteEl.classList.contains('open')) return;
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === '1') switchMode('spectrum');
+    if (e.key === '2') switchMode('trident');
+    if (e.key === '3') switchMode('serpent');
+    if (e.key === '4') switchMode('ledger');
+    if (e.key === ',') document.getElementById('btn-settings').click();
+  });
+
+  // ── NOTIFICATIONS ─────────────────────────────────────────────
+  function showNotif(msg, type='info') {
+    const stack = document.getElementById('notifications');
+    const el = document.createElement('div');
+    el.className = `notification ${type}`;
+    el.innerHTML = `<span>${type==='success'?'✓':type==='error'?'✕':'ℹ'}</span><span>${msg}</span>`;
+    stack.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  // ── INIT ──────────────────────────────────────────────────────
+  async function init() {
+    renderContextChips();
+    renderSerpentTechniques();
+    await renderTridentCombos();
+    await pingStatus();
+    // Sync settings toggles to state
+    document.getElementById('toggle-streaming').classList.toggle('on', state.streaming);
+    document.getElementById('toggle-auto-context').classList.toggle('on', state.autoContext);
+    document.getElementById('toggle-doctrine').classList.toggle('on', state.doctrineHeaders);
+    document.getElementById('setting-endpoint').value = state.endpoint;
+    document.getElementById('w-specificity').value = state.scoreWeights.specificity;
+    document.getElementById('w-coherence').value   = state.scoreWeights.coherence;
+    document.getElementById('w-confidence').value  = state.scoreWeights.confidence;
+    document.getElementById('w-length').value      = state.scoreWeights.length;
+    spectrum.scoreWeights = state.scoreWeights;
+  }
+
+  init();
+</script>
+
+</body>
+</html>
