@@ -5,7 +5,7 @@
 
 class TrishulaLedger {
   constructor() {
-    this.storageKey = 'cliff_finneyfrock_prism_ledger';
+    this.storageKey = 'trishula_prism_ledger';
     this.entries = [];
     try {
       const data = localStorage.getItem(this.storageKey);
@@ -69,7 +69,7 @@ class TrishulaLedger {
     const a = document.createElement('a');
     a.href = url;
     const date = new Date().toISOString().split('T')[0];
-    a.download = `cliff_finneyfrock_ledger_${date}.jsonl`;
+    a.download = `trishula_prism_ledger_${date}.jsonl`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

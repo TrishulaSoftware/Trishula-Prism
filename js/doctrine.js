@@ -20,7 +20,7 @@ class TrishulaDoctrine {
   };
 
   getHeader() {
-    return `─────────────────────────────────────────────────────\nCLIFF FINNEYFROCK PRISM OUTPUT | RULE 0/1/2/3 COMPLIANT\nDoctrine: PULSE V2.39 | L0 Constitution Active\nScope: D:/Trishula-Infra/ | Local Ollama | Zero Telemetry\n─────────────────────────────────────────────────────`;
+    return `─────────────────────────────────────────────────────\nTRISHULA PRISM SOVEREIGN OUTPUT | RULE 0/1/2/3 COMPLIANT\nDoctrine: PULSE V2.39 | L0 Constitution Active\nScope: D:/Trishula-Infra/ | Local Ollama | Zero Telemetry\n─────────────────────────────────────────────────────`;
   }
 
   check(text) {
